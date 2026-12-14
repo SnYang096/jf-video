@@ -1,4 +1,4 @@
-import { YVideoPlayer, createError } from '../core/player';
+import { JFVideoPlayer, createError } from '../core/player';
 import type {
   AdapterHost,
   AnalyticsConfig,
@@ -7,8 +7,8 @@ import type {
   QualityLevel,
   ResolvedSource,
   SourceInput,
-  YVideoPlayerLike,
-  YVideoPlugin,
+  JFVideoPlayerLike,
+  JFVideoPlugin,
 } from '../core/types';
 
 /** Structural ref contract matching `react-native-video` (v5 & v6). */
@@ -107,10 +107,10 @@ export interface CreateRNPlayerOptions extends RNAdapterOptions {
   playbackRate?: number;
   auth?: AuthConfig;
   analytics?: AnalyticsConfig;
-  plugins?: YVideoPlugin[];
+  plugins?: JFVideoPlugin[];
 }
 
-export interface RNPlayer extends YVideoPlayerLike {
+export interface RNPlayer extends JFVideoPlayerLike {
   readonly adapter: RNVideoAdapter;
   readonly videoProps: Readonly<RNVideoProps>;
   readonly videoHandlers: RNVideoEventHandlers;
@@ -429,7 +429,7 @@ export class RNVideoAdapter implements PlayerAdapter {
 
 export function createRNPlayer(options: CreateRNPlayerOptions = {}): RNPlayer {
   const adapter = new RNVideoAdapter(options);
-  const player = new YVideoPlayer({
+  const player = new JFVideoPlayer({
     adapter,
     source: options.source,
     autoplay: options.autoplay,

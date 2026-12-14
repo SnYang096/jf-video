@@ -229,9 +229,9 @@ export interface PlayerAdapter {
   destroy(): void;
 }
 
-export interface YVideoPlugin {
+export interface JFVideoPlugin {
   name: string;
-  setup(player: YVideoPlayerLike): void | (() => void);
+  setup(player: JFVideoPlayerLike): void | (() => void);
 }
 
 export interface CorePlayerOptions {
@@ -243,10 +243,10 @@ export interface CorePlayerOptions {
   playbackRate?: number;
   auth?: AuthConfig;
   analytics?: AnalyticsConfig;
-  plugins?: YVideoPlugin[];
+  plugins?: JFVideoPlugin[];
 }
 
-export interface YVideoPlayerLike {
+export interface JFVideoPlayerLike {
   readonly snapshot: Readonly<PlayerSnapshot>;
   load(input: SourceInput): Promise<void>;
   play(): Promise<void>;
@@ -260,7 +260,7 @@ export interface YVideoPlayerLike {
   setFullscreen(enabled: boolean): Promise<void>;
   setPip(enabled: boolean): Promise<void>;
   retry(): Promise<void>;
-  use(plugin: YVideoPlugin): () => void;
+  use(plugin: JFVideoPlugin): () => void;
   on<K extends PlayerEventName>(event: K, listener: EventListener<K>): () => void;
   once<K extends PlayerEventName>(event: K, listener: EventListener<K>): () => void;
   off<K extends PlayerEventName>(event: K, listener: EventListener<K>): void;

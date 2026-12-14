@@ -1,10 +1,10 @@
-import { YVideoPlayer } from '../core/player';
+import { JFVideoPlayer } from '../core/player';
 import type {
   AnalyticsConfig,
   AuthConfig,
   SourceInput,
-  YVideoPlayerLike,
-  YVideoPlugin,
+  JFVideoPlayerLike,
+  JFVideoPlugin,
 } from '../core/types';
 import {
   WebVideoAdapter,
@@ -35,14 +35,14 @@ export interface CreateWebPlayerOptions {
   nativeControls?: boolean;
   auth?: AuthConfig;
   analytics?: AnalyticsConfig;
-  plugins?: YVideoPlugin[];
+  plugins?: JFVideoPlugin[];
   hls?: HlsConstructorLike;
   hlsConfig?: Record<string, unknown>;
   mpegts?: MpegtsModuleLike;
   mpegtsConfig?: Record<string, unknown>;
 }
 
-export interface WebPlayer extends YVideoPlayerLike {
+export interface WebPlayer extends JFVideoPlayerLike {
   readonly container: HTMLElement;
   readonly video: HTMLVideoElement;
   readonly adapter: WebVideoAdapter;
@@ -87,7 +87,7 @@ export function createWebPlayer(options: CreateWebPlayerOptions): WebPlayer {
     container.appendChild(adapter.video);
   }
 
-  const player = new YVideoPlayer({
+  const player = new JFVideoPlayer({
     adapter,
     source: options.source,
     autoplay: options.autoplay,

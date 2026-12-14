@@ -137,7 +137,7 @@ import { createUniAppPlayer, type UniVideoProps } from '@jerryfinn/jf-video/unia
 
 const instance = getCurrentInstance();
 const player = createUniAppPlayer({
-  videoId: 'y-uni-video',
+  videoId: 'jf-uni-video',
   componentInstance: instance?.proxy,
   source: {
     sources: [
@@ -171,7 +171,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Video from 'react-native-video';
 import { createRNPlayer, type RNVideoProps } from '@jerryfinn/jf-video/rn';
 
-export function YVideoScreen() {
+export function JFVideoScreen() {
   const player = useMemo(
     () =>
       createRNPlayer({
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
 任意 JS/TS 运行时只需实现 `PlayerAdapter` 最小接口，即可直接复用完整状态机、鉴权刷新重试、多清晰度切换、插件系统与埋点上报：
 
 ```ts
-import { YVideoPlayer, type PlayerAdapter } from '@jerryfinn/jf-video/core';
+import { JFVideoPlayer, type PlayerAdapter } from '@jerryfinn/jf-video/core';
 
 const customAdapter: PlayerAdapter = {
   name: 'custom',
@@ -246,7 +246,7 @@ const customAdapter: PlayerAdapter = {
   destroy() {},
 };
 
-const player = new YVideoPlayer({ adapter: customAdapter });
+const player = new JFVideoPlayer({ adapter: customAdapter });
 ```
 
 ## 本地开发与验证

@@ -1,8 +1,8 @@
-import type { QualityLevel, YVideoPlayerLike } from '../core/types';
+import type { QualityLevel, JFVideoPlayerLike } from '../core/types';
 import { injectDefaultStyles } from './styles';
 
 export interface WebUIOptions {
-  /** Accent color CSS value (maps to --yv-accent). Default: Douyin rose-red (#fe2c55). */
+  /** Accent color CSS value (maps to --jfv-accent). Default: Douyin rose-red (#fe2c55). */
   accentColor?: string;
   /** Playback rates offered in the speed menu. Default: [2, 1.5, 1.25, 1, 0.75, 0.5]. */
   playbackRates?: number[];
@@ -41,7 +41,7 @@ export function formatTime(seconds: number): string {
 export class WebPlayerUI {
   private readonly root: HTMLElement;
   private readonly video: HTMLVideoElement;
-  private readonly player: YVideoPlayerLike;
+  private readonly player: JFVideoPlayerLike;
   private readonly options: Required<WebUIOptions>;
 
   private readonly centerBtn: HTMLButtonElement;
@@ -99,7 +99,7 @@ export class WebPlayerUI {
   constructor(
     root: HTMLElement,
     video: HTMLVideoElement,
-    player: YVideoPlayerLike,
+    player: JFVideoPlayerLike,
     options: WebUIOptions = {},
   ) {
     injectDefaultStyles();
@@ -116,149 +116,149 @@ export class WebPlayerUI {
       longPressDelayMs: options.longPressDelayMs ?? 300,
     };
 
-    this.root.classList.add('yv-root');
+    this.root.classList.add('jfv-root');
     this.root.tabIndex = 0;
     this.root.setAttribute('role', 'region');
     this.root.setAttribute('aria-label', 'Video player');
     if (this.options.accentColor) {
-      this.root.style.setProperty('--yv-accent', this.options.accentColor);
+      this.root.style.setProperty('--jfv-accent', this.options.accentColor);
     }
 
-    this.video.classList.add('yv-video');
+    this.video.classList.add('jfv-video');
 
     // Center play button
-    this.centerBtn = this.el('button', 'yv-center-btn');
+    this.centerBtn = this.el('button', 'jfv-center-btn');
     this.centerBtn.type = 'button';
     this.centerBtn.setAttribute('aria-label', 'Play video');
     this.centerBtn.innerHTML = ICONS.playLarge;
 
     // Buffering spinner
-    this.spinner = this.el('div', 'yv-spinner');
+    this.spinner = this.el('div', 'jfv-spinner');
     this.spinner.hidden = true;
 
     // Switch feedback toast
-    this.toastEl = this.el('div', 'yv-toast');
+    this.toastEl = this.el('div', 'jfv-toast');
     this.toastEl.setAttribute('role', 'status');
     this.toastEl.setAttribute('aria-live', 'polite');
 
     // Long-press 2x speed capsule
-    this.boostBadge = this.el('div', 'yv-boost-badge');
+    this.boostBadge = this.el('div', 'jfv-boost-badge');
     this.boostBadge.hidden = true;
     const rateLabel = Number.isInteger(this.options.longPressRate)
       ? `${this.options.longPressRate}.0x`
       : `${this.options.longPressRate}x`;
-    this.boostBadge.innerHTML = `<span class="yv-boost-arrows" aria-hidden="true"><span>»</span><span>»</span></span><span>${rateLabel} 倍速播放中</span>`;
+    this.boostBadge.innerHTML = `<span class="jfv-boost-arrows" aria-hidden="true"><span>»</span><span>»</span></span><span>${rateLabel} 倍速播放中</span>`;
 
     // Error overlay
-    this.errorBox = this.el('div', 'yv-error');
+    this.errorBox = this.el('div', 'jfv-error');
     this.errorBox.hidden = true;
-    this.errorMsg = this.el('div', 'yv-error-msg');
-    this.retryBtn = this.el('button', 'yv-retry-btn');
+    this.errorMsg = this.el('div', 'jfv-error-msg');
+    this.retryBtn = this.el('button', 'jfv-retry-btn');
     this.retryBtn.type = 'button';
     this.retryBtn.textContent = '重试';
     this.errorBox.append(this.errorMsg, this.retryBtn);
 
     // Controls container
-    this.controls = this.el('div', 'yv-controls');
+    this.controls = this.el('div', 'jfv-controls');
 
     // Progress bar (Douyin ultra-slim expanding bar + hover timestamp pill)
-    this.progressWrap = this.el('div', 'yv-progress-wrap');
+    this.progressWrap = this.el('div', 'jfv-progress-wrap');
     this.progressWrap.setAttribute('role', 'slider');
     this.progressWrap.setAttribute('aria-label', 'Seek timeline');
     this.progressWrap.setAttribute('aria-valuemin', '0');
     this.progressWrap.setAttribute('aria-valuemax', '100');
     this.progressWrap.setAttribute('aria-valuenow', '0');
 
-    const track = this.el('div', 'yv-progress-track');
-    this.progressBuffered = this.el('div', 'yv-progress-buffered');
-    this.progressPlayed = this.el('div', 'yv-progress-played');
-    this.progressThumb = this.el('div', 'yv-progress-thumb');
-    this.progressTip = this.el('div', 'yv-progress-tip');
+    const track = this.el('div', 'jfv-progress-track');
+    this.progressBuffered = this.el('div', 'jfv-progress-buffered');
+    this.progressPlayed = this.el('div', 'jfv-progress-played');
+    this.progressThumb = this.el('div', 'jfv-progress-thumb');
+    this.progressTip = this.el('div', 'jfv-progress-tip');
     this.progressTip.textContent = '00:00';
     track.append(this.progressBuffered, this.progressPlayed, this.progressThumb);
     this.progressWrap.append(this.progressTip, track);
 
     // Control bar buttons (Douyin Web layout: Left = Play + Time/Live; Right = Quality + Speed + Volume + PiP + Fullscreen)
-    const bar = this.el('div', 'yv-bar');
-    const leftGroup = this.el('div', 'yv-group');
-    const rightGroup = this.el('div', 'yv-group yv-group-right');
+    const bar = this.el('div', 'jfv-bar');
+    const leftGroup = this.el('div', 'jfv-group');
+    const rightGroup = this.el('div', 'jfv-group jfv-group-right');
 
-    this.playBtn = this.el('button', 'yv-btn');
+    this.playBtn = this.el('button', 'jfv-btn');
     this.playBtn.type = 'button';
     this.playBtn.setAttribute('aria-label', 'Play');
     this.playBtn.innerHTML = ICONS.play;
 
-    this.timeEl = this.el('span', 'yv-time');
-    this.timeCurEl = this.el('span', 'yv-time-cur');
+    this.timeEl = this.el('span', 'jfv-time');
+    this.timeCurEl = this.el('span', 'jfv-time-cur');
     this.timeCurEl.textContent = '00:00';
-    const timeSep = this.el('span', 'yv-time-sep');
+    const timeSep = this.el('span', 'jfv-time-sep');
     timeSep.textContent = ' / ';
-    this.timeDurEl = this.el('span', 'yv-time-dur');
+    this.timeDurEl = this.el('span', 'jfv-time-dur');
     this.timeDurEl.textContent = '00:00';
     this.timeEl.append(this.timeCurEl, timeSep, this.timeDurEl);
 
-    this.liveBadge = this.el('span', 'yv-live-badge');
+    this.liveBadge = this.el('span', 'jfv-live-badge');
     this.liveBadge.textContent = 'LIVE';
     this.liveBadge.hidden = true;
 
     leftGroup.append(this.playBtn, this.timeEl, this.liveBadge);
 
     // Quality menu
-    this.qualityWrap = this.el('div', 'yv-menu-wrap');
+    this.qualityWrap = this.el('div', 'jfv-menu-wrap');
     this.qualityWrap.hidden = true;
-    this.qualityBtn = this.el('button', 'yv-btn yv-text-btn');
+    this.qualityBtn = this.el('button', 'jfv-btn jfv-text-btn');
     this.qualityBtn.type = 'button';
     this.qualityBtn.setAttribute('aria-label', 'Quality');
     this.qualityBtn.textContent = '自动';
-    this.qualityMenu = this.el('div', 'yv-menu');
+    this.qualityMenu = this.el('div', 'jfv-menu');
     this.qualityMenu.hidden = true;
     this.qualityWrap.append(this.qualityBtn, this.qualityMenu);
 
     // Playback rate menu
-    this.rateWrap = this.el('div', 'yv-menu-wrap');
-    this.rateBtn = this.el('button', 'yv-btn yv-text-btn');
+    this.rateWrap = this.el('div', 'jfv-menu-wrap');
+    this.rateBtn = this.el('button', 'jfv-btn jfv-text-btn');
     this.rateBtn.type = 'button';
     this.rateBtn.setAttribute('aria-label', 'Playback speed');
     this.rateBtn.textContent = '倍速';
-    this.rateMenu = this.el('div', 'yv-menu');
+    this.rateMenu = this.el('div', 'jfv-menu');
     this.rateMenu.hidden = true;
     this.rateWrap.append(this.rateBtn, this.rateMenu);
     this.renderRateMenu();
 
     // Volume control with Douyin-style vertical popup slider
-    this.volumeWrap = this.el('div', 'yv-volume-wrap');
-    this.muteBtn = this.el('button', 'yv-btn');
+    this.volumeWrap = this.el('div', 'jfv-volume-wrap');
+    this.muteBtn = this.el('button', 'jfv-btn');
     this.muteBtn.type = 'button';
     this.muteBtn.setAttribute('aria-label', 'Mute');
     this.muteBtn.innerHTML = ICONS.volume;
 
-    this.volumePanel = this.el('div', 'yv-volume-panel');
+    this.volumePanel = this.el('div', 'jfv-volume-panel');
     this.volumePanel.hidden = true;
-    this.volumePct = this.el('span', 'yv-volume-pct');
+    this.volumePct = this.el('span', 'jfv-volume-pct');
     this.volumePct.textContent = '100%';
-    this.volumeSlider = this.el('div', 'yv-volume-slider');
+    this.volumeSlider = this.el('div', 'jfv-volume-slider');
     this.volumeSlider.setAttribute('role', 'slider');
     this.volumeSlider.setAttribute('aria-label', 'Volume');
     this.volumeSlider.setAttribute('aria-valuemin', '0');
     this.volumeSlider.setAttribute('aria-valuemax', '100');
     this.volumeSlider.setAttribute('aria-valuenow', '100');
-    const volTrack = this.el('div', 'yv-volume-track');
-    this.volumeFill = this.el('div', 'yv-volume-fill');
-    this.volumeThumb = this.el('div', 'yv-volume-thumb');
+    const volTrack = this.el('div', 'jfv-volume-track');
+    this.volumeFill = this.el('div', 'jfv-volume-fill');
+    this.volumeThumb = this.el('div', 'jfv-volume-thumb');
     volTrack.append(this.volumeFill, this.volumeThumb);
     this.volumeSlider.append(volTrack);
     this.volumePanel.append(this.volumePct, this.volumeSlider);
     this.volumeWrap.append(this.muteBtn, this.volumePanel);
 
     // PiP button
-    this.pipBtn = this.el('button', 'yv-btn');
+    this.pipBtn = this.el('button', 'jfv-btn');
     this.pipBtn.type = 'button';
     this.pipBtn.setAttribute('aria-label', 'Picture in Picture');
     this.pipBtn.innerHTML = ICONS.pip;
     this.pipBtn.hidden = !this.isPipSupported();
 
     // Fullscreen button
-    this.fsBtn = this.el('button', 'yv-btn');
+    this.fsBtn = this.el('button', 'jfv-btn');
     this.fsBtn.type = 'button';
     this.fsBtn.setAttribute('aria-label', 'Fullscreen');
     this.fsBtn.innerHTML = ICONS.fsEnter;
@@ -287,7 +287,7 @@ export class WebPlayerUI {
     this.boostBadge.remove();
     this.errorBox.remove();
     this.controls.remove();
-    this.root.classList.remove('yv-root', 'yv-controls-hidden');
+    this.root.classList.remove('jfv-root', 'jfv-controls-hidden');
   }
 
   private el<K extends keyof HTMLElementTagNameMap>(
@@ -412,7 +412,7 @@ export class WebPlayerUI {
       }
       this.closeMenus();
       if (lastPointerType === 'touch') {
-        if (this.root.classList.contains('yv-controls-hidden')) {
+        if (this.root.classList.contains('jfv-controls-hidden')) {
           this.showControlsTemporarily();
         } else if (this.player.snapshot.state === 'playing') {
           this.hideControls();
@@ -457,7 +457,7 @@ export class WebPlayerUI {
       if (this.player.snapshot.isLive || this.player.snapshot.duration <= 0) return;
       const pe = e as PointerEvent;
       this.dragging = true;
-      this.progressWrap.classList.add('yv-dragging');
+      this.progressWrap.classList.add('jfv-dragging');
       this.progressWrap.setPointerCapture?.(pe.pointerId);
       this.dragRatio = calcRatio(pe.clientX);
       this.renderProgressRatio(this.dragRatio);
@@ -478,7 +478,7 @@ export class WebPlayerUI {
     const finishDrag = () => {
       if (!this.dragging) return;
       this.dragging = false;
-      this.progressWrap.classList.remove('yv-dragging');
+      this.progressWrap.classList.remove('jfv-dragging');
       const duration = this.player.snapshot.duration;
       if (duration > 0) {
         this.player.seek(this.dragRatio * duration);
@@ -673,7 +673,7 @@ export class WebPlayerUI {
         this.endLongPress(true);
       }
       this.clearHideTimer();
-      this.root.classList.remove('yv-controls-hidden');
+      this.root.classList.remove('jfv-controls-hidden');
     }
   }
 
@@ -734,7 +734,7 @@ export class WebPlayerUI {
     const rate = this.player.snapshot.playbackRate;
     const isDefault = Math.abs(rate - 1) < 0.001;
     this.rateBtn.textContent = isDefault ? '倍速' : `${rate}x`;
-    this.rateBtn.classList.toggle('yv-btn-highlight', !isDefault);
+    this.rateBtn.classList.toggle('jfv-btn-highlight', !isDefault);
     this.renderRateMenu();
   }
 
@@ -742,10 +742,10 @@ export class WebPlayerUI {
     const current = this.player.snapshot.playbackRate;
     this.rateMenu.replaceChildren();
     for (const rate of this.options.playbackRates) {
-      const item = this.el('button', 'yv-menu-item');
+      const item = this.el('button', 'jfv-menu-item');
       item.type = 'button';
       item.textContent = `${Number.isInteger(rate) ? `${rate}.0` : rate}x`;
-      if (Math.abs(rate - current) < 0.001) item.classList.add('yv-active');
+      if (Math.abs(rate - current) < 0.001) item.classList.add('jfv-active');
       item.addEventListener('click', (e) => {
         e.stopPropagation();
         this.player.setPlaybackRate(rate);
@@ -774,10 +774,10 @@ export class WebPlayerUI {
     this.qualityBtn.textContent = activeItem.label;
 
     for (const entry of items) {
-      const btn = this.el('button', 'yv-menu-item');
+      const btn = this.el('button', 'jfv-menu-item');
       btn.type = 'button';
       btn.textContent = entry.label;
-      if (entry.index === currentLevel) btn.classList.add('yv-active');
+      if (entry.index === currentLevel) btn.classList.add('jfv-active');
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (entry.index !== currentLevel) {
@@ -809,15 +809,15 @@ export class WebPlayerUI {
   private showToast(message: string): void {
     this.clearToastTimer();
     this.toastEl.textContent = message;
-    this.toastEl.classList.add('yv-toast-show');
+    this.toastEl.classList.add('jfv-toast-show');
     this.toastTimer = setTimeout(() => {
-      this.toastEl.classList.remove('yv-toast-show');
+      this.toastEl.classList.remove('jfv-toast-show');
       this.toastTimer = null;
     }, 1600);
   }
 
   private showControlsTemporarily(): void {
-    this.root.classList.remove('yv-controls-hidden');
+    this.root.classList.remove('jfv-controls-hidden');
     this.clearHideTimer();
     if (
       this.player.snapshot.state === 'playing' &&
@@ -832,7 +832,7 @@ export class WebPlayerUI {
 
   private hideControls(): void {
     this.closeMenus();
-    this.root.classList.add('yv-controls-hidden');
+    this.root.classList.add('jfv-controls-hidden');
   }
 
   private clearHideTimer(): void {

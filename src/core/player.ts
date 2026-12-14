@@ -18,8 +18,8 @@ import type {
   SourceConfig,
   SourceInput,
   StreamFormat,
-  YVideoPlayerLike,
-  YVideoPlugin,
+  JFVideoPlayerLike,
+  JFVideoPlugin,
 } from './types';
 
 const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'blob:', 'data:', 'file:']);
@@ -61,7 +61,7 @@ export function normalizeSourceInput(input: SourceInput): SourceConfig {
   return { ...input };
 }
 
-export class YVideoError extends Error implements PlayerError {
+export class JFVideoError extends Error implements PlayerError {
   readonly code: PlayerError['code'];
   readonly fatal: boolean;
   readonly httpStatus?: number;
@@ -74,7 +74,7 @@ export class YVideoError extends Error implements PlayerError {
     extra?: { httpStatus?: number; cause?: unknown },
   ) {
     super(message);
-    this.name = 'YVideoError';
+    this.name = 'JFVideoError';
     this.code = code;
     this.fatal = fatal;
     this.httpStatus = extra?.httpStatus;
@@ -96,8 +96,8 @@ export function createError(
   message: string,
   fatal = true,
   extra?: { httpStatus?: number; cause?: unknown },
-): YVideoError {
-  return new YVideoError(code, message, fatal, extra);
+): JFVideoError {
+  return new JFVideoError(code, message, fatal, extra);
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -105,10 +105,10 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 function createSessionId(): string {
-  return `yv_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+  return `jfv_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export class YVideoPlayer implements YVideoPlayerLike {
+export class JFVideoPlayer implements JFVideoPlayerLike {
   private readonly adapter: PlayerAdapter;
   private readonly auth?: AuthConfig;
   private readonly analytics?: AnalyticsConfig;
@@ -424,7 +424,7 @@ export class YVideoPlayer implements YVideoPlayerLike {
     await this.loadInternal(this.rawSource, 'initial', Math.max(0, this.stateData.currentLevel));
   }
 
-  use(plugin: YVideoPlugin): () => void {
+  use(plugin: JFVideoPlugin): () => void {
     this.assertNotDestroyed();
     const teardown = plugin.setup(this);
     const cleanup = () => {
@@ -476,7 +476,7 @@ export class YVideoPlayer implements YVideoPlayerLike {
 
   private assertNotDestroyed(): void {
     if (this.destroyed) {
-      throw new Error('YVideoPlayer instance has already been destroyed.');
+      throw new Error('JFVideoPlayer instance has already been destroyed.');
     }
   }
 

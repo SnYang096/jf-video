@@ -1,19 +1,19 @@
 const STYLE_ID = 'jf-video-default-styles';
 
 export const DEFAULT_PLAYER_CSS = `
-.yv-root {
-  --yv-accent: #fe2c55;
-  --yv-bg: #000;
-  --yv-surface: rgba(22, 24, 35, 0.92);
-  --yv-text: #ffffff;
-  --yv-muted: rgba(255, 255, 255, 0.65);
-  --yv-radius: 12px;
+.jfv-root {
+  --jfv-accent: #fe2c55;
+  --jfv-bg: #000;
+  --jfv-surface: rgba(22, 24, 35, 0.92);
+  --jfv-text: #ffffff;
+  --jfv-muted: rgba(255, 255, 255, 0.65);
+  --jfv-radius: 12px;
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: var(--yv-bg);
-  color: var(--yv-text);
-  border-radius: var(--yv-radius);
+  background: var(--jfv-bg);
+  color: var(--jfv-text);
+  border-radius: var(--jfv-radius);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -23,19 +23,19 @@ export const DEFAULT_PLAYER_CSS = `
   outline: none;
 }
 
-.yv-root:fullscreen,
-.yv-root:-webkit-full-screen {
+.jfv-root:fullscreen,
+.jfv-root:-webkit-full-screen {
   border-radius: 0;
   width: 100vw;
   height: 100vh;
   aspect-ratio: auto;
 }
 
-.yv-root:focus-visible {
-  box-shadow: 0 0 0 2px var(--yv-accent);
+.jfv-root:focus-visible {
+  box-shadow: 0 0 0 2px var(--jfv-accent);
 }
 
-.yv-video {
+.jfv-video {
   width: 100%;
   height: 100%;
   display: block;
@@ -44,7 +44,7 @@ export const DEFAULT_PLAYER_CSS = `
 }
 
 /* Center play button — soft Douyin translucent icon */
-.yv-center-btn {
+.jfv-center-btn {
   position: absolute;
   inset: 0;
   margin: auto;
@@ -63,22 +63,22 @@ export const DEFAULT_PLAYER_CSS = `
   z-index: 3;
 }
 
-.yv-center-btn svg {
+.jfv-center-btn svg {
   margin-left: 3px;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
 }
 
-.yv-center-btn:hover {
+.jfv-center-btn:hover {
   transform: scale(1.08);
   background: rgba(0, 0, 0, 0.52);
 }
 
-.yv-center-btn[hidden] {
+.jfv-center-btn[hidden] {
   display: none;
 }
 
 /* Buffering spinner */
-.yv-spinner {
+.jfv-spinner {
   position: absolute;
   inset: 0;
   margin: auto;
@@ -86,30 +86,30 @@ export const DEFAULT_PLAYER_CSS = `
   height: 38px;
   border-radius: 999px;
   border: 3px solid rgba(255, 255, 255, 0.18);
-  border-top-color: var(--yv-accent);
-  animation: yv-spin 0.75s linear infinite;
+  border-top-color: var(--jfv-accent);
+  animation: jfv-spin 0.75s linear infinite;
   z-index: 4;
   pointer-events: none;
 }
 
-.yv-spinner[hidden] {
+.jfv-spinner[hidden] {
   display: none;
 }
 
-@keyframes yv-spin {
+@keyframes jfv-spin {
   to { transform: rotate(360deg); }
 }
 
 /* Toast notification (quality / speed switch feedback) */
-.yv-toast {
+.jfv-toast {
   position: absolute;
   left: 16px;
   bottom: 68px;
   padding: 6px 12px;
   border-radius: 8px;
-  background: var(--yv-surface);
+  background: var(--jfv-surface);
   backdrop-filter: blur(10px);
-  color: var(--yv-text);
+  color: var(--jfv-text);
   font-size: 12px;
   font-weight: 500;
   pointer-events: none;
@@ -119,13 +119,13 @@ export const DEFAULT_PLAYER_CSS = `
   z-index: 5;
 }
 
-.yv-toast.yv-toast-show {
+.jfv-toast.jfv-toast-show {
   opacity: 1;
   transform: translateY(0);
 }
 
 /* Long-press 2x speed indicator — Douyin top-center capsule */
-.yv-boost-badge {
+.jfv-boost-badge {
   position: absolute;
   top: 16px;
   left: 50%;
@@ -146,33 +146,33 @@ export const DEFAULT_PLAYER_CSS = `
   z-index: 5;
 }
 
-.yv-boost-badge[hidden] {
+.jfv-boost-badge[hidden] {
   display: none;
 }
 
-.yv-boost-arrows {
+.jfv-boost-arrows {
   display: inline-flex;
   align-items: center;
-  color: var(--yv-accent);
+  color: var(--jfv-accent);
   font-weight: 700;
   letter-spacing: -1px;
 }
 
-.yv-boost-arrows span {
-  animation: yv-chevron 0.9s ease-in-out infinite;
+.jfv-boost-arrows span {
+  animation: jfv-chevron 0.9s ease-in-out infinite;
 }
 
-.yv-boost-arrows span:nth-child(2) {
+.jfv-boost-arrows span:nth-child(2) {
   animation-delay: 0.2s;
 }
 
-@keyframes yv-chevron {
+@keyframes jfv-chevron {
   0%, 100% { opacity: 0.3; }
   50% { opacity: 1; }
 }
 
 /* Error overlay */
-.yv-error {
+.jfv-error {
   position: absolute;
   inset: 0;
   display: flex;
@@ -186,33 +186,33 @@ export const DEFAULT_PLAYER_CSS = `
   z-index: 6;
 }
 
-.yv-error[hidden] {
+.jfv-error[hidden] {
   display: none;
 }
 
-.yv-error-msg {
+.jfv-error-msg {
   max-width: 420px;
   line-height: 1.5;
-  color: var(--yv-text);
+  color: var(--jfv-text);
 }
 
-.yv-retry-btn {
+.jfv-retry-btn {
   padding: 7px 18px;
   border-radius: 999px;
   border: none;
-  background: var(--yv-accent);
+  background: var(--jfv-accent);
   color: #fff;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
 }
 
-.yv-retry-btn:hover {
+.jfv-retry-btn:hover {
   filter: brightness(1.08);
 }
 
 /* Bottom control bar — Douyin Web sleek gradient bar */
-.yv-controls {
+.jfv-controls {
   position: absolute;
   left: 0;
   right: 0;
@@ -231,14 +231,14 @@ export const DEFAULT_PLAYER_CSS = `
   transition: opacity 0.22s ease, transform 0.22s ease;
 }
 
-.yv-root.yv-controls-hidden .yv-controls {
+.jfv-root.jfv-controls-hidden .jfv-controls {
   opacity: 0;
   pointer-events: none;
   transform: translateY(4px);
 }
 
 /* Ultra-slim expanding progress bar */
-.yv-progress-wrap {
+.jfv-progress-wrap {
   position: relative;
   height: 18px;
   display: flex;
@@ -247,11 +247,11 @@ export const DEFAULT_PLAYER_CSS = `
   touch-action: none;
 }
 
-.yv-progress-wrap[hidden] {
+.jfv-progress-wrap[hidden] {
   display: none;
 }
 
-.yv-progress-track {
+.jfv-progress-track {
   position: relative;
   width: 100%;
   height: 3px;
@@ -260,12 +260,12 @@ export const DEFAULT_PLAYER_CSS = `
   transition: height 0.14s ease;
 }
 
-.yv-progress-wrap:hover .yv-progress-track,
-.yv-progress-wrap.yv-dragging .yv-progress-track {
+.jfv-progress-wrap:hover .jfv-progress-track,
+.jfv-progress-wrap.jfv-dragging .jfv-progress-track {
   height: 5px;
 }
 
-.yv-progress-buffered {
+.jfv-progress-buffered {
   position: absolute;
   inset: 0 auto 0 0;
   width: 0%;
@@ -273,15 +273,15 @@ export const DEFAULT_PLAYER_CSS = `
   background: rgba(255, 255, 255, 0.42);
 }
 
-.yv-progress-played {
+.jfv-progress-played {
   position: absolute;
   inset: 0 auto 0 0;
   width: 0%;
   border-radius: 999px;
-  background: var(--yv-accent);
+  background: var(--jfv-accent);
 }
 
-.yv-progress-thumb {
+.jfv-progress-thumb {
   position: absolute;
   top: 50%;
   left: 0%;
@@ -294,20 +294,20 @@ export const DEFAULT_PLAYER_CSS = `
   transition: transform 0.14s ease;
 }
 
-.yv-progress-wrap:hover .yv-progress-thumb,
-.yv-progress-wrap.yv-dragging .yv-progress-thumb {
+.jfv-progress-wrap:hover .jfv-progress-thumb,
+.jfv-progress-wrap.jfv-dragging .jfv-progress-thumb {
   transform: translate(-50%, -50%) scale(1);
 }
 
 /* Hover timestamp preview pill */
-.yv-progress-tip {
+.jfv-progress-tip {
   position: absolute;
   bottom: 20px;
   left: 0;
   transform: translateX(-50%);
   padding: 3px 7px;
   border-radius: 5px;
-  background: var(--yv-surface);
+  background: var(--jfv-surface);
   color: #fff;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
@@ -317,13 +317,13 @@ export const DEFAULT_PLAYER_CSS = `
   transition: opacity 0.12s ease;
 }
 
-.yv-progress-wrap:hover .yv-progress-tip,
-.yv-progress-wrap.yv-dragging .yv-progress-tip {
+.jfv-progress-wrap:hover .jfv-progress-tip,
+.jfv-progress-wrap.jfv-dragging .jfv-progress-tip {
   opacity: 1;
 }
 
 /* Main bottom action bar */
-.yv-bar {
+.jfv-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -331,18 +331,18 @@ export const DEFAULT_PLAYER_CSS = `
   height: 36px;
 }
 
-.yv-group {
+.jfv-group {
   display: flex;
   align-items: center;
   gap: 4px;
   min-width: 0;
 }
 
-.yv-group-right {
+.jfv-group-right {
   gap: 10px;
 }
 
-.yv-btn {
+.jfv-btn {
   position: relative;
   height: 32px;
   min-width: 32px;
@@ -360,26 +360,26 @@ export const DEFAULT_PLAYER_CSS = `
   transition: color 0.14s ease, transform 0.14s ease, opacity 0.14s ease;
 }
 
-.yv-btn:hover {
+.jfv-btn:hover {
   color: #fff;
   transform: scale(1.06);
 }
 
-.yv-btn:active {
+.jfv-btn:active {
   transform: scale(0.95);
 }
 
-.yv-btn:focus-visible {
-  outline: 2px solid var(--yv-accent);
+.jfv-btn:focus-visible {
+  outline: 2px solid var(--jfv-accent);
   outline-offset: 1px;
 }
 
-.yv-btn[hidden] {
+.jfv-btn[hidden] {
   display: none;
 }
 
 /* Douyin-style crisp text controls (Quality / Speed) */
-.yv-text-btn {
+.jfv-text-btn {
   min-width: auto;
   padding: 0 6px;
   font-size: 13px;
@@ -388,16 +388,16 @@ export const DEFAULT_PLAYER_CSS = `
   color: rgba(255, 255, 255, 0.88);
 }
 
-.yv-text-btn:hover {
+.jfv-text-btn:hover {
   transform: none;
   color: #fff;
 }
 
-.yv-text-btn.yv-btn-highlight {
-  color: var(--yv-accent);
+.jfv-text-btn.jfv-btn-highlight {
+  color: var(--jfv-accent);
 }
 
-.yv-time {
+.jfv-time {
   display: inline-flex;
   align-items: center;
   font-size: 13px;
@@ -406,21 +406,21 @@ export const DEFAULT_PLAYER_CSS = `
   padding: 0 6px;
 }
 
-.yv-time[hidden] {
+.jfv-time[hidden] {
   display: none;
 }
 
-.yv-time-cur {
+.jfv-time-cur {
   color: #fff;
   font-weight: 500;
 }
 
-.yv-time-sep,
-.yv-time-dur {
-  color: var(--yv-muted);
+.jfv-time-sep,
+.jfv-time-dur {
+  color: var(--jfv-muted);
 }
 
-.yv-live-badge {
+.jfv-live-badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -433,39 +433,39 @@ export const DEFAULT_PLAYER_CSS = `
   letter-spacing: 0.04em;
 }
 
-.yv-live-badge::before {
+.jfv-live-badge::before {
   content: "";
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: var(--yv-accent);
-  animation: yv-pulse 1.4s ease-in-out infinite;
+  background: var(--jfv-accent);
+  animation: jfv-pulse 1.4s ease-in-out infinite;
 }
 
-.yv-live-badge[hidden] {
+.jfv-live-badge[hidden] {
   display: none;
 }
 
-@keyframes yv-pulse {
+@keyframes jfv-pulse {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.45; transform: scale(0.8); }
 }
 
 /* Popover wrapper with invisible hover bridge so cursor moves smoothly into menu */
-.yv-menu-wrap,
-.yv-volume-wrap {
+.jfv-menu-wrap,
+.jfv-volume-wrap {
   position: relative;
   display: inline-flex;
   align-items: center;
 }
 
-.yv-menu-wrap[hidden],
-.yv-volume-wrap[hidden] {
+.jfv-menu-wrap[hidden],
+.jfv-volume-wrap[hidden] {
   display: none;
 }
 
-.yv-menu-wrap::after,
-.yv-volume-wrap::after {
+.jfv-menu-wrap::after,
+.jfv-volume-wrap::after {
   content: "";
   position: absolute;
   left: -8px;
@@ -475,7 +475,7 @@ export const DEFAULT_PLAYER_CSS = `
 }
 
 /* Centered frosted dark popover (Douyin style) */
-.yv-menu {
+.jfv-menu {
   position: absolute;
   left: 50%;
   bottom: calc(100% + 10px);
@@ -483,7 +483,7 @@ export const DEFAULT_PLAYER_CSS = `
   min-width: 78px;
   padding: 6px 4px;
   border-radius: 10px;
-  background: var(--yv-surface);
+  background: var(--jfv-surface);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -494,11 +494,11 @@ export const DEFAULT_PLAYER_CSS = `
   z-index: 6;
 }
 
-.yv-menu[hidden] {
+.jfv-menu[hidden] {
   display: none;
 }
 
-.yv-menu-item {
+.jfv-menu-item {
   border: none;
   border-radius: 6px;
   background: transparent;
@@ -511,18 +511,18 @@ export const DEFAULT_PLAYER_CSS = `
   transition: background 0.12s ease, color 0.12s ease;
 }
 
-.yv-menu-item:hover {
+.jfv-menu-item:hover {
   background: rgba(255, 255, 255, 0.09);
   color: #fff;
 }
 
-.yv-menu-item.yv-active {
-  color: var(--yv-accent);
+.jfv-menu-item.jfv-active {
+  color: var(--jfv-accent);
   font-weight: 600;
 }
 
 /* Douyin vertical volume capsule above speaker icon */
-.yv-volume-panel {
+.jfv-volume-panel {
   position: absolute;
   left: 50%;
   bottom: calc(100% + 10px);
@@ -530,7 +530,7 @@ export const DEFAULT_PLAYER_CSS = `
   width: 38px;
   padding: 10px 0 12px;
   border-radius: 10px;
-  background: var(--yv-surface);
+  background: var(--jfv-surface);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -542,18 +542,18 @@ export const DEFAULT_PLAYER_CSS = `
   z-index: 6;
 }
 
-.yv-volume-panel[hidden] {
+.jfv-volume-panel[hidden] {
   display: none;
 }
 
-.yv-volume-pct {
+.jfv-volume-pct {
   font-size: 11px;
   color: rgba(255, 255, 255, 0.88);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
-.yv-volume-slider {
+.jfv-volume-slider {
   position: relative;
   width: 24px;
   height: 88px;
@@ -563,7 +563,7 @@ export const DEFAULT_PLAYER_CSS = `
   touch-action: none;
 }
 
-.yv-volume-track {
+.jfv-volume-track {
   position: relative;
   width: 3px;
   height: 100%;
@@ -571,17 +571,17 @@ export const DEFAULT_PLAYER_CSS = `
   background: rgba(255, 255, 255, 0.24);
 }
 
-.yv-volume-fill {
+.jfv-volume-fill {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   height: 100%;
   border-radius: 999px;
-  background: var(--yv-accent);
+  background: var(--jfv-accent);
 }
 
-.yv-volume-thumb {
+.jfv-volume-thumb {
   position: absolute;
   left: 50%;
   bottom: 100%;
@@ -594,23 +594,23 @@ export const DEFAULT_PLAYER_CSS = `
 }
 
 @media (max-width: 640px) {
-  .yv-controls {
+  .jfv-controls {
     padding: 20px 10px 6px;
   }
-  .yv-group-right {
+  .jfv-group-right {
     gap: 4px;
   }
-  .yv-volume-panel {
+  .jfv-volume-panel {
     display: none !important;
   }
-  .yv-center-btn {
+  .jfv-center-btn {
     width: 56px;
     height: 56px;
   }
-  .yv-time {
+  .jfv-time {
     font-size: 12px;
   }
-  .yv-text-btn {
+  .jfv-text-btn {
     font-size: 12px;
     padding: 0 4px;
   }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  YVideoPlayer,
+  JFVideoPlayer,
   createError,
   detectStreamFormat,
   validateMediaUrl,
@@ -76,7 +76,7 @@ test('validateMediaUrl blocks unsafe schemes and accepts valid URLs', () => {
 test('playback lifecycle emits analytics (first_frame, buffering, heartbeat, seek, ended)', async () => {
   const adapter = createMockAdapter();
   const reports = [];
-  const player = new YVideoPlayer({
+  const player = new JFVideoPlayer({
     adapter,
     analytics: {
       heartbeatIntervalMs: 30,
@@ -133,7 +133,7 @@ test('auth resolveSource retries on 401 and restores playback position', async (
   const adapter = createMockAdapter();
   let resolveCount = 0;
 
-  const player = new YVideoPlayer({
+  const player = new JFVideoPlayer({
     adapter,
     auth: {
       maxAuthRetries: 1,
@@ -188,7 +188,7 @@ test('auth resolveSource retries on 401 and restores playback position', async (
 
 test('rapid sequential load() ignores stale async resolveSource results', async () => {
   const adapter = createMockAdapter();
-  const player = new YVideoPlayer({
+  const player = new JFVideoPlayer({
     adapter,
     auth: {
       async resolveSource(src) {
@@ -209,7 +209,7 @@ test('rapid sequential load() ignores stale async resolveSource results', async 
 
 test('multi-quality source list preserves playback time and playing state on switch', async () => {
   const adapter = createMockAdapter();
-  const player = new YVideoPlayer({ adapter });
+  const player = new JFVideoPlayer({ adapter });
 
   await player.load({
     sources: [
@@ -234,7 +234,7 @@ test('multi-quality switch restores time even when adapter loads async and emits
     // Simulate real HTMLVideoElement: load() returns before metadata/playing arrive.
   };
 
-  const player = new YVideoPlayer({ adapter });
+  const player = new JFVideoPlayer({ adapter });
   await player.load({
     sources: [
       { label: '1080p', url: 'https://example.com/1080.mp4', height: 1080 },
@@ -259,7 +259,7 @@ test('multi-quality switch restores time even when adapter loads async and emits
 test('plugin setup and teardown run cleanly on destroy', () => {
   const adapter = createMockAdapter();
   let tornDown = false;
-  const player = new YVideoPlayer({
+  const player = new JFVideoPlayer({
     adapter,
     plugins: [
       {

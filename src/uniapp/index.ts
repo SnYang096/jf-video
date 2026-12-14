@@ -1,4 +1,4 @@
-import { YVideoPlayer, createError } from '../core/player';
+import { JFVideoPlayer, createError } from '../core/player';
 import type {
   AdapterHost,
   AnalyticsConfig,
@@ -6,8 +6,8 @@ import type {
   PlayerAdapter,
   ResolvedSource,
   SourceInput,
-  YVideoPlayerLike,
-  YVideoPlugin,
+  JFVideoPlayerLike,
+  JFVideoPlugin,
 } from '../core/types';
 
 /** Minimal structural type matching `uni.createVideoContext()` across H5 / Mini Programs / App. */
@@ -80,10 +80,10 @@ export interface CreateUniAppPlayerOptions extends UniAppAdapterOptions {
   playbackRate?: number;
   auth?: AuthConfig;
   analytics?: AnalyticsConfig;
-  plugins?: YVideoPlugin[];
+  plugins?: JFVideoPlugin[];
 }
 
-export interface UniAppPlayer extends YVideoPlayerLike {
+export interface UniAppPlayer extends JFVideoPlayerLike {
   readonly adapter: UniAppVideoAdapter;
   readonly videoProps: Readonly<UniVideoProps>;
   readonly videoEvents: UniVideoEventHandlers;
@@ -329,7 +329,7 @@ export class UniAppVideoAdapter implements PlayerAdapter {
 
 export function createUniAppPlayer(options: CreateUniAppPlayerOptions): UniAppPlayer {
   const adapter = new UniAppVideoAdapter(options);
-  const player = new YVideoPlayer({
+  const player = new JFVideoPlayer({
     adapter,
     source: options.source,
     autoplay: options.autoplay,

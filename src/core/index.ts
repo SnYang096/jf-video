@@ -1,6 +1,6 @@
 export {
-  YVideoError,
-  YVideoPlayer,
+  JFVideoError,
+  JFVideoPlayer,
   createError,
   detectStreamFormat,
   normalizeSourceInput,
@@ -32,6 +32,6 @@ export type {
   SourceInput,
   StreamFormat,
   TransformedRequest,
-  YVideoPlayerLike,
-  YVideoPlugin,
+  JFVideoPlayerLike,
+  JFVideoPlugin,
 } from './types';
