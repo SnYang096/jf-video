@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>y-video SDK Demo (Web PC / H5)</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 20px;
+        background: #0f172a;
+        color: #e2e8f0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        display: grid;
+        gap: 16px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 20px;
+      }
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      button, select, input {
+        padding: 7px 12px;
+        border-radius: 8px;
+        border: 1px solid #334155;
+        background: #1e293b;
+        color: #f8fafc;
+        font-size: 13px;
+      }
+      button { cursor: pointer; }
+      button:hover:not(:disabled) { border-color: #fe2c55; }
+      button:disabled { opacity: 0.6; cursor: wait; }
+      button.primary {
+        background: #fe2c55;
+        border-color: #fe2c55;
+        font-weight: 500;
+      }
+      input[type="url"] { flex: 1; min-width: 240px; }
+      .log {
+        height: 220px;
+        overflow: auto;
+        padding: 12px;
+        border-radius: 10px;
+        background: #020617;
+        border: 1px solid #1e293b;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      .log-entry { border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding: 2px 0; }
+      .log-tag { color: #fe2c55; margin-right: 6px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h1>y-video SDK — Web PC / H5 调试台</h1>
+
+      <div id="player"></div>
+
+      <div class="toolbar">
+        <button id="btn-offline" class="primary">离线生成多清晰度视频 (1080p / 480p)</button>
+        <button id="btn-mp4">公网 MP4 多清晰度</button>
+        <button id="btn-hls">HLS (.m3u8) 点播</button>
+        <button id="btn-live">模拟直播模式</button>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;">
+          <input type="checkbox" id="chk-auth" />
+          开启鉴权签名模拟
+        </label>
+      </div>
+
+      <form id="custom-form" class="toolbar">
+        <input id="custom-url" type="url" placeholder="输入自定义 MP4 / HLS (.m3u8) / FLV (.flv) 地址" required />
+        <select id="custom-type">
+          <option value="">自动识别格式</option>
+          <option value="mp4">mp4</option>
+          <option value="hls">hls</option>
+          <option value="flv">flv</option>
+        </select>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:13px;">
+          <input type="checkbox" id="custom-live" />
+          直播
+        </label>
+        <button type="submit">加载</button>
+      </form>
+
+      <div id="log" class="log" aria-live="polite"></div>
+    </div>
+
+    <script type="module">
+      import { createWebPlayer } from '../src/web/index.ts';
+
+      const logEl = document.getElementById('log');
+      const authCheckbox = document.getElementById('chk-auth');
+
+      function appendLog(tag, detail) {
+        const line = document.createElement('div');
+        line.className = 'log-entry';
+        const badge = document.createElement('span');
+        badge.className = 'log-tag';
+        badge.textContent = `[${new Date().toLocaleTimeString()}] ${tag}`;
+        const text = document.createTextNode(
+          typeof detail === 'string' ? detail : JSON.stringify(detail),
+        );
+        line.append(badge, text);
+        logEl.prepend(line);
+      }
+
+      const SAMPLE_MP4 = {
+        sources: [
+          {
+            label: '720p',
+            url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4',
+            height: 720,
+          },
+          {
+            label: '360p',
+            url: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+            height: 360,
+          },
+        ],
+        meta: { videoId: 'sample-mp4', scene: 'demo' },
+      };
+
+      const SAMPLE_HLS = {
+        url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',
+        type: 'hls',
+        meta: { videoId: 'sample-hls', scene: 'demo' },
+      };
+
+      // Synthesize a real playable video Blob completely offline using Canvas + MediaRecorder.
+      function recordSyntheticVideo({ width, height, label, accent, bg, durationMs = 6000 }) {
+        return new Promise((resolve, reject) => {
+          if (typeof MediaRecorder === 'undefined') {
+            reject(new Error('当前浏览器不支持 MediaRecorder 离线录制'));
+            return;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          const mimeType = [
+            'video/mp4;codecs=avc1.42E01E',
+            'video/mp4',
+            'video/webm;codecs=vp9',
+            'video/webm;codecs=vp8',
+            'video/webm',
+          ].find((m) => MediaRecorder.isTypeSupported(m)) || '';
+          const stream = canvas.captureStream(24);
+          const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+          const chunks = [];
+          recorder.ondataavailable = (e) => {
+            if (e.data.size > 0) chunks.push(e.data);
+          };
+          recorder.onstop = () => {
+            const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
+            resolve(URL.createObjectURL(blob));
+          };
+          recorder.onerror = (e) => reject(e.error || new Error('录制失败'));
+
+          const start = performance.now();
+          let rafId = 0;
+          function draw(now) {
+            const elapsed = Math.min(durationMs, now - start);
+            const ratio = elapsed / durationMs;
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, width, height);
+
+            // Subtle grid so resolution sharpness difference is obvious
+            ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+            ctx.lineWidth = 1;
+            const step = Math.max(24, Math.round(width / 16));
+            for (let x = 0; x < width; x += step) {
+              ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke();
+            }
+            for (let y = 0; y < height; y += step) {
+              ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke();
+            }
+
+            // Moving circle
+            const cx = width * (0.15 + 0.7 * ratio);
+            const cy = height * 0.5 + Math.sin(ratio * Math.PI * 6) * height * 0.14;
+            ctx.fillStyle = accent;
+            ctx.beginPath();
+            ctx.arc(cx, cy, height * 0.09, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Big quality watermark + live timecode
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.font = `700 ${Math.round(height * 0.14)}px -apple-system, sans-serif`;
+            ctx.fillText(label, width / 2, height * 0.42);
+            ctx.font = `600 ${Math.round(height * 0.085)}px ui-monospace, monospace`;
+            ctx.fillStyle = 'rgba(255,255,255,0.88)';
+            ctx.fillText(`${width}×${height}  ·  ${(elapsed / 1000).toFixed(2)}s`, width / 2, height * 0.62);
+
+            if (elapsed < durationMs) {
+              rafId = requestAnimationFrame(draw);
+            } else {
+              cancelAnimationFrame(rafId);
+              recorder.stop();
+            }
+          }
+
+          recorder.start();
+          rafId = requestAnimationFrame(draw);
+        });
+      }
+
+      let cachedOfflineSource = null;
+
+      const player = createWebPlayer({
+        container: '#player',
+        source: SAMPLE_MP4,
+        autoplayMutedFallback: true,
+        auth: {
+          async resolveSource(src, reason) {
+            if (!authCheckbox.checked) return src;
+            appendLog('auth:resolveSource', { reason, url: src.url ?? src.sources?.[0]?.url });
+            return {
+              ...src,
+              headers: { ...(src.headers ?? {}), 'X-Demo-Token': `tok_${Date.now()}` },
+            };
+          },
+          async transformRequest(ctx) {
+            if (!authCheckbox.checked) return;
+            appendLog('auth:transformRequest', { kind: ctx.kind, url: ctx.url.slice(0, 64) });
+            return { url: ctx.url, headers: ctx.headers };
+          },
+        },
+        analytics: {
+          heartbeatIntervalMs: 10000,
+          onReport(evt) {
+            appendLog(`analytics:${evt.name}`, {
+              t: Number(evt.currentTime.toFixed(1)),
+              firstFrameMs: evt.firstFrameMs,
+              stallDurationMs: evt.stallDurationMs,
+              level: evt.level?.label,
+              err: evt.error?.code,
+            });
+          },
+        },
+      });
+
+      player.on('statechange', ({ prev, next }) => appendLog('state', `${prev} -> ${next}`));
+      player.on('levelschange', ({ levels, currentLevel }) =>
+        appendLog('levels', { currentLevel, labels: levels.map((l) => l.label) }),
+      );
+      player.on('levelchange', ({ currentLevel, level }) =>
+        appendLog('levelchange', { currentLevel, label: level?.label ?? '自动' }),
+      );
+      player.on('error', (err) => appendLog('error', err));
+
+      const offlineBtn = document.getElementById('btn-offline');
+      offlineBtn.onclick = async () => {
+        if (cachedOfflineSource) {
+          await player.load(cachedOfflineSource);
+          void player.play().catch(() => {});
+          return;
+        }
+        offlineBtn.disabled = true;
+        offlineBtn.textContent = '正在离线生成双清晰度视频 (约 5 秒)...';
+        try {
+          const [hdUrl, sdUrl] = await Promise.all([
+            recordSyntheticVideo({
+              width: 1280,
+              height: 720,
+              label: '1080p 超清',
+              accent: '#fe2c55',
+              bg: '#0f172a',
+              durationMs: 5000,
+            }),
+            recordSyntheticVideo({
+              width: 480,
+              height: 270,
+              label: '480p 标清',
+              accent: '#38bdf8',
+              bg: '#1e1b4b',
+              durationMs: 5000,
+            }),
+          ]);
+          const extType = (hdUrl && MediaRecorder.isTypeSupported('video/mp4')) ? 'mp4' : 'webm';
+          cachedOfflineSource = {
+            sources: [
+              { label: '1080p 超清', url: hdUrl, type: extType, width: 1280, height: 720 },
+              { label: '480p 标清', url: sdUrl, type: extType, width: 480, height: 270 },
+            ],
+            meta: { videoId: 'offline-multi-quality', scene: 'demo' },
+          };
+          appendLog('offline', '双清晰度测试视频生成完成，可在播放器右下角切换清晰度');
+          await player.load(cachedOfflineSource);
+          void player.play().catch(() => {});
+        } catch (err) {
+          appendLog('offline:error', String(err));
+        } finally {
+          offlineBtn.disabled = false;
+          offlineBtn.textContent = '离线生成多清晰度视频 (1080p / 480p)';
+        }
+      };
+
+      document.getElementById('btn-mp4').onclick = () => player.load(SAMPLE_MP4);
+      document.getElementById('btn-hls').onclick = () => player.load(SAMPLE_HLS);
+      document.getElementById('btn-live').onclick = () =>
+        player.load({ ...SAMPLE_HLS, isLive: true, meta: { videoId: 'sample-live' } });
+
+      document.getElementById('custom-form').onsubmit = (e) => {
+        e.preventDefault();
+        const url = document.getElementById('custom-url').value.trim();
+        const type = document.getElementById('custom-type').value || undefined;
+        const isLive = document.getElementById('custom-live').checked;
+        if (url) {
+          player.load({ url, type, isLive });
+        }
+      };
+
+      window.__yVideo = player;
+    </script>
+  </body>
+</html>
