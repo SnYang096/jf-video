@@ -1,6 +1,6 @@
 {
   "name": "@jerryfinn/jf-video",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Cross-platform video player SDK with zero-DOM core and adapters for Web (PC/H5), UniApp, and React Native",
   "author": "Jerry Finn <https://github.com/jerryfinn>",
   "license": "MIT",
