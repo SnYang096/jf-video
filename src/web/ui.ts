@@ -10,6 +10,10 @@ export interface WebUIOptions {
   hideDelayMs?: number;
   /** Enable keyboard shortcuts when player container has focus. Default: true. */
   keyboardShortcuts?: boolean;
+  /** Playback rate used when long-pressing left/right edge of the video. Set 0 to disable. Default: 2. */
+  longPressRate?: number;
+  /** Hold duration (ms) before long-press boost activates. Default: 300. */
+  longPressDelayMs?: number;
 }
 
 const ICONS = {
@@ -43,6 +47,7 @@ export class WebPlayerUI {
   private readonly centerBtn: HTMLButtonElement;
   private readonly spinner: HTMLDivElement;
   private readonly toastEl: HTMLDivElement;
+  private readonly boostBadge: HTMLDivElement;
   private readonly errorBox: HTMLDivElement;
   private readonly errorMsg: HTMLDivElement;
   private readonly retryBtn: HTMLButtonElement;
@@ -82,6 +87,10 @@ export class WebPlayerUI {
   private readonly cleanups: Array<() => void> = [];
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
   private toastTimer: ReturnType<typeof setTimeout> | null = null;
+  private longPressTimer: ReturnType<typeof setTimeout> | null = null;
+  private longPressActive = false;
+  private savedPlaybackRate = 1;
+  private suppressNextClick = false;
   private dragging = false;
   private dragRatio = 0;
   private volumeDragging = false;
@@ -103,6 +112,8 @@ export class WebPlayerUI {
       playbackRates: options.playbackRates ?? [2, 1.5, 1.25, 1, 0.75, 0.5],
       hideDelayMs: options.hideDelayMs ?? 3000,
       keyboardShortcuts: options.keyboardShortcuts ?? true,
+      longPressRate: options.longPressRate ?? 2,
+      longPressDelayMs: options.longPressDelayMs ?? 300,
     };
 
     this.root.classList.add('yv-root');
@@ -129,6 +140,14 @@ export class WebPlayerUI {
     this.toastEl = this.el('div', 'yv-toast');
     this.toastEl.setAttribute('role', 'status');
     this.toastEl.setAttribute('aria-live', 'polite');
+
+    // Long-press 2x speed capsule
+    this.boostBadge = this.el('div', 'yv-boost-badge');
+    this.boostBadge.hidden = true;
+    const rateLabel = Number.isInteger(this.options.longPressRate)
+      ? `${this.options.longPressRate}.0x`
+      : `${this.options.longPressRate}x`;
+    this.boostBadge.innerHTML = `<span class="yv-boost-arrows" aria-hidden="true"><span>»</span><span>»</span></span><span>${rateLabel} 倍速播放中</span>`;
 
     // Error overlay
     this.errorBox = this.el('div', 'yv-error');
@@ -248,7 +267,7 @@ export class WebPlayerUI {
     bar.append(leftGroup, rightGroup);
     this.controls.append(this.progressWrap, bar);
 
-    this.root.append(this.centerBtn, this.spinner, this.toastEl, this.errorBox, this.controls);
+    this.root.append(this.centerBtn, this.spinner, this.toastEl, this.boostBadge, this.errorBox, this.controls);
 
     this.bindUIEvents();
     this.bindPlayerEvents();
@@ -256,6 +275,7 @@ export class WebPlayerUI {
   }
 
   destroy(): void {
+    this.endLongPress(false);
     this.clearHideTimer();
     this.clearToastTimer();
     for (const cleanup of this.cleanups.splice(0)) {
@@ -264,6 +284,7 @@ export class WebPlayerUI {
     this.centerBtn.remove();
     this.spinner.remove();
     this.toastEl.remove();
+    this.boostBadge.remove();
     this.errorBox.remove();
     this.controls.remove();
     this.root.classList.remove('yv-root', 'yv-controls-hidden');
@@ -322,12 +343,73 @@ export class WebPlayerUI {
       this.showControlsTemporarily();
     });
 
-    // Click on video surface: desktop toggles playback; touch toggles controls visibility first.
+    // Click + Douyin long-press left/right edge for 2x playback speed
     let lastPointerType = 'mouse';
+    let pressStartX = 0;
+    let pressStartY = 0;
+    let pressPointerId: number | null = null;
+
     add(this.video, 'pointerdown', (e) => {
-      lastPointerType = (e as PointerEvent).pointerType || 'mouse';
+      const pe = e as PointerEvent;
+      lastPointerType = pe.pointerType || 'mouse';
+      if (this.options.longPressRate <= 0) return;
+      if (pe.pointerType === 'mouse' && pe.button !== 0) return;
+      const snap = this.player.snapshot;
+      if (snap.isLive || (snap.state !== 'playing' && snap.state !== 'buffering')) return;
+
+      const rect = this.video.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const ratio = (pe.clientX - rect.left) / rect.width;
+      // Trigger only on left 35% or right 35% edge zones (Douyin style)
+      if (ratio > 0.35 && ratio < 0.65) return;
+
+      pressStartX = pe.clientX;
+      pressStartY = pe.clientY;
+      pressPointerId = pe.pointerId;
+      this.clearLongPressTimer();
+      this.longPressTimer = setTimeout(() => {
+        this.longPressTimer = null;
+        const cur = this.player.snapshot;
+        if (cur.isLive || (cur.state !== 'playing' && cur.state !== 'buffering')) return;
+        this.longPressActive = true;
+        this.suppressNextClick = true;
+        this.savedPlaybackRate = cur.playbackRate;
+        this.boostBadge.hidden = false;
+        this.player.setPlaybackRate(this.options.longPressRate);
+      }, this.options.longPressDelayMs);
     });
+
+    add(window, 'pointermove', (e) => {
+      if (this.longPressTimer === null) return;
+      const pe = e as PointerEvent;
+      if (pressPointerId !== null && pe.pointerId !== pressPointerId) return;
+      if (Math.hypot(pe.clientX - pressStartX, pe.clientY - pressStartY) > 12) {
+        this.clearLongPressTimer();
+      }
+    });
+
+    const releaseLongPress = (e?: Event) => {
+      if (e && pressPointerId !== null && (e as PointerEvent).pointerId !== pressPointerId) return;
+      pressPointerId = null;
+      this.endLongPress(true);
+    };
+    add(window, 'pointerup', releaseLongPress);
+    add(window, 'pointercancel', releaseLongPress);
+    add(window, 'blur', () => {
+      pressPointerId = null;
+      this.endLongPress(true);
+    });
+    add(this.video, 'contextmenu', (e) => {
+      if (this.longPressActive || this.longPressTimer !== null) {
+        e.preventDefault();
+      }
+    });
+
     add(this.video, 'click', () => {
+      if (this.suppressNextClick) {
+        this.suppressNextClick = false;
+        return;
+      }
       this.closeMenus();
       if (lastPointerType === 'touch') {
         if (this.root.classList.contains('yv-controls-hidden')) {
@@ -480,7 +562,9 @@ export class WebPlayerUI {
 
     // PiP & Fullscreen
     add(this.pipBtn, 'click', () => {
-      void this.player.setPip(!this.player.snapshot.pip).catch(() => {});
+      void this.player.setPip(!this.player.snapshot.pip).catch(() => {
+        this.showToast('视频加载完成后可使用画中画');
+      });
     });
 
     add(this.fsBtn, 'click', () => {
@@ -585,6 +669,9 @@ export class WebPlayerUI {
     if (state === 'playing') {
       this.showControlsTemporarily();
     } else {
+      if (state !== 'buffering') {
+        this.endLongPress(true);
+      }
       this.clearHideTimer();
       this.root.classList.remove('yv-controls-hidden');
     }
@@ -760,5 +847,26 @@ export class WebPlayerUI {
       clearTimeout(this.toastTimer);
       this.toastTimer = null;
     }
+  }
+
+  private clearLongPressTimer(): void {
+    if (this.longPressTimer !== null) {
+      clearTimeout(this.longPressTimer);
+      this.longPressTimer = null;
+    }
+  }
+
+  private endLongPress(restoreRate: boolean): void {
+    this.clearLongPressTimer();
+    if (!this.longPressActive) return;
+    this.longPressActive = false;
+    this.boostBadge.hidden = true;
+    if (restoreRate && Math.abs(this.player.snapshot.playbackRate - this.savedPlaybackRate) > 0.001) {
+      this.player.setPlaybackRate(this.savedPlaybackRate);
+    }
+    // Clear suppressNextClick on next tick in case pointerup occurred outside <video> and emits no click.
+    setTimeout(() => {
+      this.suppressNextClick = false;
+    }, 0);
   }
 }

@@ -1,4 +1,4 @@
-const STYLE_ID = 'y-video-default-styles';
+const STYLE_ID = 'jf-video-default-styles';
 
 export const DEFAULT_PLAYER_CSS = `
 .yv-root {
@@ -122,6 +122,53 @@ export const DEFAULT_PLAYER_CSS = `
 .yv-toast.yv-toast-show {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Long-press 2x speed indicator — Douyin top-center capsule */
+.yv-boost-badge {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(22, 24, 35, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.yv-boost-badge[hidden] {
+  display: none;
+}
+
+.yv-boost-arrows {
+  display: inline-flex;
+  align-items: center;
+  color: var(--yv-accent);
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+.yv-boost-arrows span {
+  animation: yv-chevron 0.9s ease-in-out infinite;
+}
+
+.yv-boost-arrows span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+@keyframes yv-chevron {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 1; }
 }
 
 /* Error overlay */

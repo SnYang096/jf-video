@@ -1,8 +1,31 @@
 {
-  "name": "y-video",
+  "name": "@jerryfinn/jf-video",
   "version": "0.1.0",
-  "description": "Cross-platform video player SDK (core + Web PC/H5 adapter & UI, extensible to Mini Programs, RN, Flutter)",
+  "description": "Cross-platform video player SDK with zero-DOM core and adapters for Web (PC/H5), UniApp, and React Native",
+  "author": "Jerry Finn <https://github.com/jerryfinn>",
+  "license": "MIT",
+  "homepage": "https://github.com/jerryfinn/jf-video#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jerryfinn/jf-video.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jerryfinn/jf-video/issues"
+  },
+  "keywords": [
+    "video",
+    "video-player",
+    "hls",
+    "flv",
+    "web",
+    "h5",
+    "uniapp",
+    "react-native",
+    "cross-platform",
+    "typescript"
+  ],
   "type": "module",
+  "sideEffects": false,
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -21,17 +44,33 @@
       "types": "./dist/web/index.d.ts",
       "import": "./dist/web/index.js",
       "require": "./dist/web/index.cjs"
+    },
+    "./uniapp": {
+      "types": "./dist/uniapp/index.d.ts",
+      "import": "./dist/uniapp/index.js",
+      "require": "./dist/uniapp/index.cjs"
+    },
+    "./rn": {
+      "types": "./dist/rn/index.d.ts",
+      "import": "./dist/rn/index.js",
+      "require": "./dist/rn/index.cjs"
     }
   },
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsup",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "prepublishOnly": "pnpm typecheck && pnpm build && pnpm test"
   },
   "peerDependencies": {
     "hls.js": "^1.5.0",
